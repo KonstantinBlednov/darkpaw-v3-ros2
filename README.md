@@ -29,7 +29,7 @@ quirks that every tutorial silently walks past.
 | 0 | Bring-up: ROS 2, network, LiDAR driver, all 12 servos driven directly via PCA9685 | ✅ done |
 | 1 | Control contour: `/cmd_vel` subscriber node + `teleop_twist_keyboard` | ✅ done |
 | 2 | Gait controller `darkpaw_gait`: leg inverse kinematics, trot gait | 🚧 in progress |
-| 3 | RViz2 on macOS over DDS (wireless visualization) | ⬜ |
+| 3 | RViz2 on macOS as a native DDS participant (wireless visualization) | ✅ done |
 | 4 | `rf2o_laser_odometry` + `slam_toolbox`, room map | ⬜ |
 | 5 | Nav2: reach a goal 1–2 m away and stop there | ⬜ |
 
@@ -80,6 +80,12 @@ docs/
   hardware.md             board, addresses, registers, power, GPIO
   stage0.md               what was verified on hardware (stage 0)
   stage1.md               /cmd_vel contour and keyboard teleoperation
+  stage3.md               RViz2 on macOS: measurements, dead ends, what works
+config/
+  rviz/scan.rviz          LaserScan view, fixed frame base_laser
+tools/
+  ros2-mac/               native ROS 2 Humble + RViz2 on macOS (RoboStack)
+  rviz-mac/               Docker + VNC route for rendering (superseded for DDS)
 src/
   darkpaw_test/           ROS 2 package: /cmd_vel subscriber that logs incoming commands
 ```
@@ -102,7 +108,7 @@ At the end hold torque is released (`off_tick = 0`) so the motors do not heat up
 - [x] Stage 0 — bring-up and servo bring-up
 - [x] Stage 1 — `/cmd_vel` contour
 - [ ] Stage 2 — keyboard-driven gait  ← current
-- [ ] Stage 3 — RViz2 on macOS
+- [x] Stage 3 — RViz2 on macOS
 - [ ] Stage 4 — SLAM and a room map
 - [ ] Stage 5 — Nav2 goal-reaching
 - [ ] Demo video and wiring diagram in `docs/`

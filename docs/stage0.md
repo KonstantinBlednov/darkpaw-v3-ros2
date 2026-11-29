@@ -33,9 +33,9 @@ Pi and MacBook share one hotspot. SSH from the Mac uses a key:
 ssh pi
 ```
 
-The Pi's address is **not stable**: the hotspot hands out a new subnet after a reboot
-(observed `10.117.184.65`, later `10.75.112.65`). If `ssh pi` does not answer, rescan the
-subnet for port 22 and update `HostName` in `~/.ssh/config`.
+The Pi's address is **not stable**: the hotspot hands out a new subnet after a reboot, so an
+address that worked yesterday may belong to someone else today. If `ssh pi` does not answer,
+rescan the subnet for port 22 and update `HostName` in `~/.ssh/config`.
 
 ## 3. LDROBOT D500 LiDAR
 
