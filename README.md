@@ -83,6 +83,12 @@ docs/
   stage3.md               RViz2 on macOS: measurements, dead ends, what works
 config/
   rviz/scan.rviz          LaserScan view, fixed frame base_laser
+  rviz/robot.rviz         model + /scan, fixed frame base_footprint
+urdf/
+  darkpaw.urdf            corrected CAD kinematics: 12 joints = 12 servos
+  darkpaw_stand.xml       MuJoCo model: freejoint, forcerange, X stance
+sim/
+  darkpaw_sim.py          MuJoCo viewer + terminal commands (squat, lift, tilt, hip)
 tools/
   ros2-mac/               native ROS 2 Humble + RViz2 on macOS (RoboStack)
   rviz-mac/               Docker + VNC route for rendering (superseded for DDS)
@@ -102,6 +108,23 @@ sudo python3 scripts/servo_check_12ch.py
 
 Expected: each of the 12 channels sweeps to one side, to the other and back to center.
 At the end hold torque is released (`off_tick = 0`) so the motors do not heat up.
+
+## Model and simulation
+
+The model follows the corrected CAD dimensions: body 86 x 99 x 45 mm, hip yaw to knee
+66 mm, knee to shin axis 44 mm (110 mm horizontal reach), shin from +35 mm above the
+knee to -76 mm at the foot bottom (111 mm), neutral body height 76 mm. The real leg is
+a closed 5-bar, so the shin is modelled as a prismatic slide: when the robot squats the
+shin translates and stays vertical. Limits from the linkage: hip +-0.50 rad, tilt
+-0.10..+0.55 rad, stroke -19..+13 mm; servo limits 0.35 N*m / 5.6 N. See `urdf/` and
+`sim/README.md`; the LiDAR height is still a placeholder.
+
+```bash
+ROS_LOCALHOST_ONLY=0 ./tools/ros2-mac/view-robot.sh   # RViz2 on macOS: model + /scan
+python3 sim/darkpaw_sim.py --test                     # MuJoCo self-test, no window
+mjpython sim/darkpaw_sim.py                           # MuJoCo viewer + terminal commands (macOS)
+mjpython sim/darkpaw_demo.py                          # scripted motion: squat, wave, trot
+```
 
 ## Roadmap
 

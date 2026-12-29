@@ -95,3 +95,51 @@ by the Docker image.
   the CLI on the Mac; it is not needed for RViz2.
 - `Displays → Global Options → Fixed Frame` must name a frame that exists. With only the LiDAR
   driver running, that is `base_laser`; after SLAM is up, it becomes `map`.
+
+## Viewing the robot model (no robot needed)
+
+```bash
+./tools/ros2-mac/view-robot.sh
+```
+
+Starts `robot_state_publisher` (URDF → TF), `joint_state_publisher_gui` (sliders for the 12
+joints) and RViz2 with `config/rviz/robot.rviz` (fixed frame `base_footprint`, RobotModel +
+Grid). The model is `urdf/darkpaw.urdf`; it uses primitive geometry only, so it needs no meshes.
+
+Packages this needs in the RoboStack env (they are not part of the rviz2 bundle):
+
+```bash
+~/ros2-mac/bin/micromamba install -y -p ~/ros2-mac/env \
+  -c robostack-humble -c conda-forge \
+  ros-humble-robot-state-publisher ros-humble-joint-state-publisher-gui
+```
+
+Two details worth knowing:
+
+- `ros2 run` is **not** available on this Mac (the env ships only the `ros2` CLI core), so the
+  script starts the node binaries from `$ENV_PREFIX/lib/<pkg>/<pkg>` directly.
+- `robot_description` is passed through a temporary params file: the XML contains newlines and
+  quotes, which the `-p name:=value` override parser rejects.
+
+Robot **and** live LiDAR in one window:
+
+```bash
+ROS_LOCALHOST_ONLY=0 ./tools/ros2-mac/view-robot.sh
+```
+
+`robot.rviz` already contains a LaserScan display for `/scan`, and the fixed frame stays
+`base_footprint`. One catch: the LiDAR launch file also publishes `base_link -> base_laser`
+(0.18 m, a driver default that assumes base_link sits on the floor). Our URDF publishes the same
+transform at 0.05 m, so two nodes fight over one frame and the scan sits at the wrong height.
+Keep one source: disable the `static_transform_publisher` in `ld19.launch.py` and let the URDF own
+the sensor frame.
+
+Slider notes: `hip_*` is the leg swing, `tilt_*` tilts the shin (the only joint that changes the
+90° angle), `lift_*` is the parallelogram slide **in metres** — `0.02` is 20 mm of squat and the
+shin must stay vertical. In RViz `base_footprint` is fixed, so the feet move, not the body.
+
+### Running it without the terminal
+
+Double-click `tools/ros2-mac/View Robot.command` in Finder (it opens Terminal and runs the same
+script). Drag it to the Dock for one-click access. The script kills leftovers from a previous run
+first, otherwise two `robot_state_publisher` processes fight over `/tf`.
