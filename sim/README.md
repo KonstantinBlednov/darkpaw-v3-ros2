@@ -48,10 +48,13 @@ python3 sim/darkpaw_demo.py --test   # no window: checks the trot, prints number
 
 Sequence: 0-1 s stand, 1-4 s squat/rise (+-20 mm on all legs, clamped to the model
 range), 4-7 s wave the front-left leg, from 7 s a trot with a 2 s ramp into the walking
-stance: diagonal pairs FL+RR and FR+RL alternate at 0.8 Hz. The `--test` mode currently
-reports about +27 mm forward in 8 s, body height 66 mm, roll 0 deg, pitch -6.7 deg: it
-moves, it does not fall. A faster/larger trot (1.2 Hz, +-20 deg) tips the model over with
-the current servo gains; the gentle gait is the one that was verified.
+stance: diagonal pairs FL+RR and FR+RL alternate at 1.2 Hz, hip swing +-0.28 rad around
+a stance of +-0.20 rad, swing lift 12 mm. The `--test` mode reports about +420 mm
+forward in 8 s (including the 2 s ramp), body height 66 mm, roll 0 deg, pitch -1.2 deg.
+
+The stance sign matters: front legs must stand at a negative hip angle (forward) and
+rear legs at a positive one. With the sign flipped the feet point inwards, the support
+polygon collapses and the robot only shuffles in place (that was the first version).
 
 Note for the interactive viewer: the **Joint** panel shows the actual joint positions,
 and the model is held there by position servos, so dragging those sliders springs back.

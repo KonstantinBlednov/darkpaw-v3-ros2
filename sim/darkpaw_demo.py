@@ -30,9 +30,9 @@ from darkpaw_sim import LEGS, MODEL_PATH, STAND_HIP, Robot
 
 TROT_START = 7.0
 TROT_FREQ = 1.2          # cycles per second
-TROT_HIP = 0.10          # rad, swing amplitude around TROT_BASE
-TROT_BASE = 0.15         # rad, stance half-angle for walking (hip range is +-0.50)
-TROT_LIFT = 0.010        # m, shin retraction during the swing phase (limit +0.013)
+TROT_HIP = 0.28          # rad, swing amplitude around TROT_BASE
+TROT_BASE = 0.20         # rad, stance half-angle for walking (hip range is +-0.50)
+TROT_LIFT = 0.012        # m, shin retraction during the swing phase (limit +0.013)
 TROT_RAMP = 2.0          # s, blend from the stand stance to the walking stance
 PAIRS = (("fl", "rr"), ("fr", "rl"))
 
@@ -72,7 +72,8 @@ def set_pose(t: float, robot: Robot) -> str:
         phase = phi + math.pi * index
         swing = max(0.0, math.sin(phase))
         for leg in pair:
-            base = TROT_BASE if leg in ("fl", "fr") else -TROT_BASE
+            # front legs forward (negative hip), rear legs back: same sign as the X stance
+            base = -TROT_BASE if leg in ("fl", "fr") else TROT_BASE
             trot = base + TROT_HIP * math.cos(phase)
             robot.set(leg, "hip", STAND_HIP[leg] + k * (trot - STAND_HIP[leg]))
             robot.set(leg, "lift", k * TROT_LIFT * swing)
